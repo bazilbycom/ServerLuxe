@@ -4,7 +4,7 @@ A **lightweight, single-file suite** of server management tools designed for mod
 
 <div align="center">
 
-![ServerLuxe Badge](https://img.shields.io/badge/version-1.5.3-cyan?style=flat-square)
+![ServerLuxe Badge](https://img.shields.io/badge/version-1.5.4-cyan?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![Status](https://img.shields.io/badge/status-Production%20Ready-brightgreen?style=flat-square)
 
@@ -508,7 +508,7 @@ ServerLuxe/
 │   ├── fm.php                 # FileLuxe - File Manager & Terminal
 │   ├── mcp-bridge.js          # Model Context Protocol stdio-to-HTTP bridge
 │   ├── mcp_docs.md            # MCP Integration Guide
-│   ├── ServerLuxe-1.5.3.zip   # Packaged distribution archive
+│   ├── ServerLuxe-1.5.4.zip   # Packaged distribution archive
 │   └── .env.example           # Configuration template
 ├── app/                        # Mobile app (Capacitor)
 │   ├── www/                   # Web assets

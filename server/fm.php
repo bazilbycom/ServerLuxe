@@ -51,7 +51,7 @@ function load_env($path) {
 load_env(__DIR__ . '/.env');
 
 // Configuration & Constants
-define('VERSION', '1.5.3');
+define('VERSION', '1.5.4');
 define('API_KEY', $_ENV['API_KEY'] ?? '2026');
 define('MASTER_PASS', $_ENV['MASTER_PASS'] ?? '');
 define('DB_FILE', $_ENV['DB_FILE'] ?? 'db.php');
@@ -701,8 +701,16 @@ function execute_fm_tool($tool, $arguments) {
         if (file_exists($docsFile)) {
             $result['content'][] = ['type' => 'text', 'text' => file_get_contents($docsFile)];
         } else {
-            $result['isError'] = true;
-            $result['content'][] = ['type' => 'text', 'text' => 'Documentation file mcp_docs.md not found.'];
+            $fallbackDocs = "# ServerLuxe FileLuxe API & MCP Documentation\n\n"
+                . "Available Tools:\n"
+                . "- list_directory (path): List contents of a directory\n"
+                . "- read_file (path): Read file contents\n"
+                . "- write_file (path, content): Write or create a file\n"
+                . "- create_folder (path): Create a directory\n"
+                . "- delete_file (path): Delete a file or empty directory\n"
+                . "- execute_command (command, cwd?, timeout?): Execute shell/terminal command (requires Terminal enabled in Web panel or ENABLE_TERMINAL=true in .env; currently " . (is_terminal_enabled() ? "ENABLED" : "DISABLED") . ")\n"
+                . "- get_server_docs (): Read this documentation\n";
+            $result['content'][] = ['type' => 'text', 'text' => $fallbackDocs];
         }
         return $result;
     }
@@ -845,6 +853,23 @@ if (isset($_REQUEST['action']) && $_REQUEST['action'] === 'api') {
     }
 
     $tool = $_REQUEST['tool'] ?? '';
+    if ($tool === '' || $tool === 'list_tools' || $tool === 'tools' || $tool === 'help') {
+        echo json_encode([
+            'success' => true,
+            'terminal_enabled' => is_terminal_enabled(),
+            'tools' => [
+                ['name' => 'list_directory', 'params' => ['path'], 'description' => 'List contents of a directory'],
+                ['name' => 'read_file', 'params' => ['path'], 'description' => 'Read content of a file'],
+                ['name' => 'write_file', 'params' => ['path', 'content'], 'description' => 'Write or create a file'],
+                ['name' => 'create_folder', 'params' => ['path'], 'description' => 'Create a new directory'],
+                ['name' => 'delete_file', 'params' => ['path'], 'description' => 'Delete a file or directory'],
+                ['name' => 'execute_command', 'params' => ['command', 'cwd (optional)', 'timeout (optional)'], 'description' => 'Execute a shell/terminal command on the server', 'enabled' => is_terminal_enabled()],
+                ['name' => 'get_server_docs', 'params' => [], 'description' => 'Read ServerLuxe MCP/API documentation']
+            ]
+        ], JSON_PRETTY_PRINT);
+        exit;
+    }
+
     $arguments = [
         'path' => $_REQUEST['path'] ?? '',
         'content' => $_REQUEST['content'] ?? '',
@@ -882,7 +907,25 @@ if (isset($_REQUEST['action']) && $_REQUEST['action'] === 'mcp_api') {
     $id = $request['id'] ?? null;
     
     header('Content-Type: application/json');
-    
+
+    if ($method === 'initialize') {
+        echo json_encode([
+            'jsonrpc' => '2.0',
+            'id' => $id,
+            'result' => [
+                'protocolVersion' => '2024-11-05',
+                'capabilities' => ['tools' => (object)[]],
+                'serverInfo' => ['name' => 'ServerLuxe-FileLuxe', 'version' => VERSION]
+            ]
+        ]);
+        exit;
+    }
+
+    if ($method === 'notifications/initialized' || $method === 'ping') {
+        echo json_encode(['jsonrpc' => '2.0', 'id' => $id, 'result' => (object)[]]);
+        exit;
+    }
+
     if ($method === 'tools/list') {
         echo json_encode([
             'jsonrpc' => '2.0',
@@ -3661,7 +3704,7 @@ window.switchApp = function(url) {
   --data-urlencode "tool=list_directory" \
   --data-urlencode "path=/"</pre>
                         <span style="font-size: 0.7rem; color: var(--text-secondary); display: block; margin-top: 0.35rem;">
-                            <span style="color:#fff;font-family:monospace;">tool</span> = <span style="color:#fff;font-family:monospace;">list_directory</span> | <span style="color:#fff;font-family:monospace;">read_file</span> | <span style="color:#fff;font-family:monospace;">write_file</span> | <span style="color:#fff;font-family:monospace;">delete_file</span> | <span style="color:#fff;font-family:monospace;">get_server_docs</span> &mdash; params: <span style="color:#fff;font-family:monospace;">path</span>, <span style="color:#fff;font-family:monospace;">content</span> (write_file only). Works with GET or POST.
+                            <span style="color:#fff;font-family:monospace;">tool</span> = <span style="color:#fff;font-family:monospace;">list_directory</span> | <span style="color:#fff;font-family:monospace;">read_file</span> | <span style="color:#fff;font-family:monospace;">write_file</span> | <span style="color:#fff;font-family:monospace;">create_folder</span> | <span style="color:#fff;font-family:monospace;">delete_file</span> | <span style="color:#fff;font-family:monospace;">execute_command</span> | <span style="color:#fff;font-family:monospace;">get_server_docs</span> &mdash; params: <span style="color:#fff;font-family:monospace;">path</span>, <span style="color:#fff;font-family:monospace;">content</span> (write_file), <span style="color:#fff;font-family:monospace;">command</span> / <span style="color:#fff;font-family:monospace;">cwd</span> / <span style="color:#fff;font-family:monospace;">timeout</span> (execute_command). Call with no <span style="color:#fff;font-family:monospace;">tool</span> param to list all tools. Works with GET or POST.
                         </span>
                     </div>
 

@@ -4,6 +4,16 @@ All notable changes to the **ServerLuxe** project will be documented in this fil
 
 ---
 
+## [1.5.4] - 2026-12-02
+### Fixed
+- **AI / REST API Tool Discovery & `execute_command` Visibility**:
+  - Updated the REST API documentation hint in the **AI & MCP** modal (`server/fm.php`) to list `create_folder` and `execute_command` (with `command`, `cwd`, `timeout` parameters).
+  - Added JSON tool discovery when calling `?action=api` with no `tool` parameter (or `tool=list_tools` / `tools` / `help`), returning all available tools and live `terminal_enabled` status.
+  - Added `initialize`, `notifications/initialized`, and `ping` JSON-RPC handlers to `?action=mcp_api` for clean MCP client handshakes.
+  - Added an inline fallback in `get_server_docs` when `mcp_docs.md` is absent on the server.
+
+---
+
 ## [1.5.3] - 2026-11-23
 ### Added
 - **Grid View with Image Thumbnails**:
